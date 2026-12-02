@@ -14,6 +14,7 @@
 # limitations under the License.
 
 import json
+import os
 import socket
 from typing import Iterator, NamedTuple, TypedDict
 
@@ -59,7 +60,9 @@ def _resolve_target(target: str) -> str | None:
 
 
 class KachakaApiClientBase:
-    def __init__(self, target: str = "100.94.1.1:26400") -> None:
+    def __init__(self, target: str | None = None) -> None:
+        if target is None:
+            target = os.environ.get("KACHAKA_API_TARGET") or "100.94.1.1:26400"
         target_resolved = _resolve_target(target)
         if target_resolved is None:
             raise ValueError(f"Invalid target: {target}")

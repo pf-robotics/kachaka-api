@@ -98,7 +98,7 @@ class TupleResponseHandler(ResponseHandler[T, U], Generic[T, U, P]):
 
 
 class KachakaApiClient(KachakaApiClientBase):
-    def __init__(self, target: str = "100.94.1.1:26400") -> None:
+    def __init__(self, target: str | None = None) -> None:
         super().__init__(target)
         self._running = True
 
