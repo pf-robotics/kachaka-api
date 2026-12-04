@@ -68,6 +68,41 @@ client.speak("カチャカです、よろしくね")
 > export KACHAKA_API_TARGET="<ご自身のカチャカのIPアドレス>:26400"
 > ```
 
+### API トークン
+* カチャカの最新機種では、遠隔操作など一部 API にトークンが求められる場合があります。トークンは、すべての API 呼び出しに gRPC のメタデータ `token` として付けられます。
+* `KachakaApiClient` は、引数 `token` を省略すると環境変数 `KACHAKA_API_TOKEN` の値を使います。
+* トークンはパスワードと同じように扱い、ファイルに保存しないでください。次のどちらかの方法で渡すことをおすすめします。
+
+#### 実行時に入力する（JupyterLab）
+トークンが必要になりうる API を使うノートブックは、`KachakaApiClient` を作る前にトークンの入力を求めます。トークンが不要なロボットでは、何も入力せずに Enter を押してください。
+
+```python
+import getpass
+import os
+
+if "KACHAKA_API_TOKEN" not in os.environ:
+    os.environ["KACHAKA_API_TOKEN"] = getpass.getpass("KACHAKA_API_TOKEN: ")
+client = kachaka_api.KachakaApiClient()
+```
+
+* 入力したトークンは、そのカーネルが動いている間だけ使われ、ノートブックには保存されません。カーネルを再起動したときは、もう一度入力します。
+
+#### シェルの環境変数で渡す（スクリプト）
+スクリプトを実行するときは、シェルで環境変数を設定してから実行します。`read -s` を使うと、トークンが画面やシェルの履歴に残りません。
+
+```bash
+read -s KACHAKA_API_TOKEN && export KACHAKA_API_TOKEN
+python3 my_script.py
+```
+
+#### 非推奨方法
+次の方法でも動きますが、トークンがファイルに平文で残るため推奨しません。
+
+* コードに直接書く: `KachakaApiClient(token="<発行したトークン>")`。ノートブックやスクリプトを共有したり、リポジトリに入れたりすると、トークンも一緒に渡ります。
+* 起動時に読み込まれるファイルに書く: Playground の `~/startup.sh` で `export KACHAKA_API_TOKEN=...` とすると、JupyterLab のすべてのカーネルで使えますが、Playground にログインできる人は誰でもトークンを読めます。
+
+トークンが漏れたときは、トークンを発行し直してください。古いトークンは使えなくなります。
+
 ## サンプルコード
 
 * [sample_llm_speak.py](../python/demos/sample_llm_speak.py) ... ChatGPT を使って、コマンド終了時にお喋りをするサンプル
