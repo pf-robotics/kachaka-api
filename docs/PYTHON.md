@@ -62,6 +62,11 @@ client.speak("カチャカです、よろしくね")
 > -client = kachaka_api.KachakaApiClient()
 > +client = kachaka_api.KachakaApiClient(target="<ご自身のカチャカのIPアドレス>:26400")
 > ```
+>
+> ノートブックを書き換える代わりに、jupyterを起動する前に環境変数 `KACHAKA_API_TARGET` を設定することもできます。`target` を省略したときは、この値が使われます。
+> ```bash
+> export KACHAKA_API_TARGET="<ご自身のカチャカのIPアドレス>:26400"
+> ```
 
 ## サンプルコード
 

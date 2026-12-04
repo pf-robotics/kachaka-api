@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import threading
 from typing import Generator, List, Optional
 
@@ -16,7 +17,9 @@ OBJECT_LABEL_COLOR = ["pink", "green", "blue", "cyan", "red"]
 
 
 class LaserScanActivator:
-    def __init__(self, target: str = "100.94.1.1:26400") -> None:
+    def __init__(self, target: str | None = None) -> None:
+        if target is None:
+            target = os.environ.get("KACHAKA_API_TARGET") or "100.94.1.1:26400"
         self._stub = KachakaApiStub(grpc.insecure_channel(target))
         self._thread: Optional[threading.Thread] = None
         self._disposing = threading.Event()

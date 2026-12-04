@@ -29,6 +29,7 @@ Playgroundを使えば、カチャカだけで簡潔するシステムを開発�
 ### PlaygroundからカチャカAPIへのアクセス
 * Playground内部からカチャカAPIを利用する場合、サーバーのアドレスは `100.94.1.1:26400`になります。
   * pythonのkachaka_apiライブラリでは、`KachakaApiClient`のデフォルト値はこのアドレスになっています。
+  * 環境変数 `KACHAKA_API_TARGET` を設定すると、`target` を省略したときのアドレスをその値に変えられます（例: `KACHAKA_API_TARGET=192.168.1.100:26400`）。
 
 ### Playgroundのリソース制限
 
