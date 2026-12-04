@@ -14,7 +14,6 @@
 
 import collections
 import os
-from typing import Callable
 
 import grpc
 import grpc.aio
@@ -133,8 +132,24 @@ def _aio_token_interceptors(token: str) -> list:
     ]
 
 
-def _token_channel(insecure_channel: Callable, target: str, token: str | None):
-    """Create a channel that sends the token with every call.
+def token_insecure_channel(target: str, token: str | None) -> grpc.Channel:
+    """grpc.insecure_channel that sends the token with every call.
+
+    The token defaults to KACHAKA_API_TOKEN. Without a token, this is a plain
+    insecure channel.
+    """
+    if token is None:
+        token = os.environ.get("KACHAKA_API_TOKEN")
+    channel = grpc.insecure_channel(target)
+    if not token:
+        return channel
+    return grpc.intercept_channel(channel, TokenInterceptor(token))
+
+
+def token_aio_insecure_channel(
+    target: str, token: str | None
+) -> grpc.aio.Channel:
+    """grpc.aio.insecure_channel that sends the token with every call.
 
     The token defaults to KACHAKA_API_TOKEN. Without a token, this is a plain
     insecure channel.
@@ -142,23 +157,7 @@ def _token_channel(insecure_channel: Callable, target: str, token: str | None):
     if token is None:
         token = os.environ.get("KACHAKA_API_TOKEN")
     if not token:
-        return insecure_channel(target)
-    if insecure_channel is grpc.aio.insecure_channel:
-        return insecure_channel(
-            target, interceptors=_aio_token_interceptors(token)
-        )
-    return grpc.intercept_channel(
-        insecure_channel(target), TokenInterceptor(token)
+        return grpc.aio.insecure_channel(target)
+    return grpc.aio.insecure_channel(
+        target, interceptors=_aio_token_interceptors(token)
     )
-
-
-def token_insecure_channel(target: str, token: str | None) -> grpc.Channel:
-    """grpc.insecure_channel that sends the token with every call."""
-    return _token_channel(grpc.insecure_channel, target, token)
-
-
-def token_aio_insecure_channel(
-    target: str, token: str | None
-) -> grpc.aio.Channel:
-    """grpc.aio.insecure_channel that sends the token with every call."""
-    return _token_channel(grpc.aio.insecure_channel, target, token)
