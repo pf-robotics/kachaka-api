@@ -133,10 +133,9 @@ def _aio_token_interceptors(token: str) -> list:
     ]
 
 
-def token_channel(insecure_channel: Callable, target: str, token: str | None):
+def _token_channel(insecure_channel: Callable, target: str, token: str | None):
     """Create a channel that sends the token with every call.
 
-    insecure_channel is grpc.insecure_channel or grpc.aio.insecure_channel.
     The token defaults to KACHAKA_API_TOKEN. Without a token, this is a plain
     insecure channel.
     """
@@ -151,3 +150,15 @@ def token_channel(insecure_channel: Callable, target: str, token: str | None):
     return grpc.intercept_channel(
         insecure_channel(target), TokenInterceptor(token)
     )
+
+
+def token_insecure_channel(target: str, token: str | None) -> grpc.Channel:
+    """grpc.insecure_channel that sends the token with every call."""
+    return _token_channel(grpc.insecure_channel, target, token)
+
+
+def token_aio_insecure_channel(
+    target: str, token: str | None
+) -> grpc.aio.Channel:
+    """grpc.aio.insecure_channel that sends the token with every call."""
+    return _token_channel(grpc.aio.insecure_channel, target, token)

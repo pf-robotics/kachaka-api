@@ -18,13 +18,12 @@ import os
 import socket
 from typing import Iterator, NamedTuple, TypedDict
 
-import grpc
 from google._upb._message import RepeatedCompositeContainer
 
 from .generated import kachaka_api_pb2 as pb2
 from .generated.kachaka_api_pb2_grpc import KachakaApiStub
 from .util.layout import ShelfLocationResolver
-from .util.token import token_channel
+from .util.token import token_insecure_channel
 
 MAX_LINEAR_VELOCITY = 0.3
 MAX_ANGULAR_VELOCITY = 1.57
@@ -70,7 +69,7 @@ class KachakaApiClientBase:
         if target_resolved is None:
             raise ValueError(f"Invalid target: {target}")
         self.stub = KachakaApiStub(
-            token_channel(grpc.insecure_channel, target_resolved, token)
+            token_insecure_channel(target_resolved, token)
         )
         self.resolver = ShelfLocationResolver()
 
