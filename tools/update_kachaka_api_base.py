@@ -16,4 +16,7 @@ for line in aio_base:
     line = line.replace("AsyncIterator", "Iterator")
     line = line.replace("from ..", "from .")
     line = line.replace("grpc.aio.", "grpc.")
+    line = line.replace("token_aio_insecure_channel", "token_insecure_channel")
+    line = line.replace("__aenter__", "__enter__")
+    line = line.replace("__aexit__", "__exit__")
     output.write(line)
