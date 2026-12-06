@@ -65,10 +65,18 @@ class KachakaApiClientBase:
         target_resolved = _resolve_target(target)
         if target_resolved is None:
             raise ValueError(f"Invalid target: {target}")
-        self.stub = KachakaApiStub(
-            token_aio_insecure_channel(target_resolved, token)
-        )
+        self._channel = token_aio_insecure_channel(target_resolved, token)
+        self.stub = KachakaApiStub(self._channel)
         self.resolver = ShelfLocationResolver()
+
+    async def close(self) -> None:
+        await self._channel.close()
+
+    async def __aenter__(self) -> "KachakaApiClientBase":
+        return self
+
+    async def __aexit__(self, *exc_info) -> None:
+        await self.close()
 
     async def get_robot_serial_number(self) -> str:
         request = pb2.GetRequest()
