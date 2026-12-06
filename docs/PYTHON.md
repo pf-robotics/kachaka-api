@@ -88,11 +88,10 @@ client = kachaka_api.KachakaApiClient()
 * 入力したトークンは、そのカーネルが動いている間だけ使われ、ノートブックには保存されません。カーネルを再起動したときは、もう一度入力します。
 
 #### シェルの環境変数で渡す（スクリプト）
-スクリプトを実行するときは、シェルで環境変数を設定してから実行します。`read -s` を使うと、トークンが画面やシェルの履歴に残りません。
+スクリプトを実行するときは、次のようにトークンを入力してから実行します。`token: ` と表示されたらトークンを入力して Enter を押してください。入力したトークンは画面にもシェルの履歴にも残らず、そのスクリプトにだけ渡されます。
 
 ```bash
-read -s KACHAKA_API_TOKEN && export KACHAKA_API_TOKEN
-python3 my_script.py
+KACHAKA_API_TOKEN=$(read -rsp "token: " t; echo "$t") python3 my_script.py
 ```
 
 #### 非推奨方法
