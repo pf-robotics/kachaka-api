@@ -80,12 +80,13 @@ client.speak("カチャカです、よろしくね")
 import getpass
 import os
 
-if "KACHAKA_API_TOKEN" not in os.environ:
-    os.environ["KACHAKA_API_TOKEN"] = getpass.getpass("KACHAKA_API_TOKEN: ")
-client = kachaka_api.KachakaApiClient()
+token = os.environ.get("KACHAKA_API_TOKEN") or getpass.getpass("token: ")
+client = kachaka_api.KachakaApiClient(token=token)
 ```
 
-* 入力したトークンは、そのカーネルが動いている間だけ使われ、ノートブックには保存されません。カーネルを再起動したときは、もう一度入力します。
+* 入力したトークンは、そのカーネルが動いている間だけ使われ、ノートブックには保存されません。
+* セルを実行するたびに入力を求めます。トークンを間違えたときは、そのセルをもう一度実行して入力し直してください。
+* 環境変数 `KACHAKA_API_TOKEN` が設定されているときは、入力を求めずにその値を使います。
 
 #### 環境変数で渡す（スクリプト）
 スクリプトを実行するときは、環境変数 `KACHAKA_API_TOKEN` にトークンを入れて実行します。トークンは、シェルの環境変数に残したり、コマンドの履歴に残したりしない方法で渡すことをおすすめします。たとえば次のように実行すると、`token: ` と表示されたところでトークンを入力でき、入力したトークンは画面にも履歴にも残らず、そのスクリプトにだけ渡されます。
