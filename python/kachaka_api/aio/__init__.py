@@ -98,8 +98,10 @@ class TupleResponseHandler(ResponseHandler[T, U], Generic[T, U, P]):
 
 
 class KachakaApiClient(KachakaApiClientBase):
-    def __init__(self, target: str | None = None) -> None:
-        super().__init__(target)
+    def __init__(
+        self, target: str | None = None, token: str | None = None
+    ) -> None:
+        super().__init__(target, token)
         self._running = True
 
         self.png_map = ResponseHandler[pb2.GetPngMapResponse, pb2.Map](

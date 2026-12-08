@@ -19,5 +19,7 @@ from .util import layout as layout_util  # noqa: F401
 
 
 class KachakaApiClient(KachakaApiClientBase):
-    def __init__(self, target: str | None = None) -> None:
-        super().__init__(target)
+    def __init__(
+        self, target: str | None = None, token: str | None = None
+    ) -> None:
+        super().__init__(target, token)

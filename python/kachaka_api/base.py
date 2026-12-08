@@ -18,12 +18,12 @@ import os
 import socket
 from typing import Iterator, NamedTuple, TypedDict
 
-import grpc
 from google._upb._message import RepeatedCompositeContainer
 
 from .generated import kachaka_api_pb2 as pb2
 from .generated.kachaka_api_pb2_grpc import KachakaApiStub
 from .util.layout import ShelfLocationResolver
+from .util.token import token_insecure_channel
 
 MAX_LINEAR_VELOCITY = 0.3
 MAX_ANGULAR_VELOCITY = 1.57
@@ -60,14 +60,26 @@ def _resolve_target(target: str) -> str | None:
 
 
 class KachakaApiClientBase:
-    def __init__(self, target: str | None = None) -> None:
+    def __init__(
+        self, target: str | None = None, token: str | None = None
+    ) -> None:
         if target is None:
             target = os.environ.get("KACHAKA_API_TARGET") or "100.94.1.1:26400"
         target_resolved = _resolve_target(target)
         if target_resolved is None:
             raise ValueError(f"Invalid target: {target}")
-        self.stub = KachakaApiStub(grpc.insecure_channel(target_resolved))
+        self._channel = token_insecure_channel(target_resolved, token)
+        self.stub = KachakaApiStub(self._channel)
         self.resolver = ShelfLocationResolver()
+
+    def close(self) -> None:
+        self._channel.close()
+
+    def __enter__(self) -> "KachakaApiClientBase":
+        return self
+
+    def __exit__(self, *exc_info) -> None:
+        self.close()
 
     def get_robot_serial_number(self) -> str:
         request = pb2.GetRequest()

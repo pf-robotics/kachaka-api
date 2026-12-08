@@ -68,6 +68,60 @@ client.speak("カチャカです、よろしくね")
 > export KACHAKA_API_TARGET="<ご自身のカチャカのIPアドレス>:26400"
 > ```
 
+### API トークン
+* カチャカの最新機種では、センサーミュートした移動やマップ切り替えなど一部APIにトークンが求められる場合があります。トークンは、すべての API 呼び出しに gRPC のメタデータ `token` として付けられます。
+* `KachakaApiClient` は、引数 `token` を省略すると環境変数 `KACHAKA_API_TOKEN` の値を使います。
+* トークンはパスワードと同じように扱い、ファイルに平文で保存しないでください。次のいずれかの方法で渡すことをおすすめします。
+
+#### 実行時に入力する（JupyterLab）
+トークンが必要になりうる API を使うノートブックは、`KachakaApiClient` を作る前にトークンの入力を求めます。トークンが不要なロボットでは、何も入力せずに Enter を押してください。
+
+```python
+import getpass
+import os
+
+token = os.environ.get("KACHAKA_API_TOKEN") or getpass.getpass("token: ")
+client = kachaka_api.KachakaApiClient(token=token)
+```
+
+* 入力したトークンは、そのカーネルが動いている間だけ使われ、ノートブックには保存されません。
+* セルを実行するたびに入力を求めます。トークンを間違えたときは、そのセルをもう一度実行して入力し直してください。
+* 環境変数 `KACHAKA_API_TOKEN` が設定されているときは、入力を求めずにその値を使います。
+
+#### 環境変数で渡す（スクリプト）
+スクリプトを実行するときは、環境変数 `KACHAKA_API_TOKEN` にトークンを入れて実行します。トークンは、シェルの環境変数に残したり、コマンドの履歴に残したりしない方法で渡すことをおすすめします。たとえばbashでは次のように実行すると、`token: ` と表示されたところでトークンを入力でき、入力したトークンは画面にも履歴にも残らず、そのスクリプトにだけ渡されます。
+
+```bash
+KACHAKA_API_TOKEN=$(read -rsp "token: " t; echo "$t") python3 my_script.py
+```
+
+#### keyring に保存して使う（スクリプト）
+毎回入力せずに使いたいときは、[keyring](https://pypi.org/project/keyring/) で OS の資格情報ストアにトークンを保存することをおすすめします。Ubuntu では次のようにインストールします。
+
+```bash
+sudo apt-get install python3-keyring
+```
+
+最初に一度だけトークンを保存します。`Password for 'token' in 'kachaka-api': ` と表示されたら、トークンを入力して Enter を押してください。
+
+```bash
+keyring set kachaka-api token
+```
+
+保存したトークンは、次のように取り出してスクリプトに渡します。
+
+```bash
+KACHAKA_API_TOKEN=$(keyring get kachaka-api token) python3 my_script.py
+```
+
+#### 非推奨方法
+次の方法でも動きますが、トークンがファイルに平文で残るため推奨しません。
+
+* コードに直接書く: `KachakaApiClient(token="<発行したトークン>")`。ノートブックやスクリプトを共有したり、リポジトリに入れたりすると、トークンも一緒に渡ります。
+* 起動時に読み込まれるファイルに書く: Playground の `~/startup.sh` で `export KACHAKA_API_TOKEN=...` とすると、JupyterLab のすべてのカーネルで使えますが、Playground にログインできる人は誰でもトークンを読めます。
+
+トークンが漏れたときは、トークンを発行し直してください。古いトークンは使えなくなります。
+
 ## サンプルコード
 
 * [sample_llm_speak.py](../python/demos/sample_llm_speak.py) ... ChatGPT を使って、コマンド終了時にお喋りをするサンプル

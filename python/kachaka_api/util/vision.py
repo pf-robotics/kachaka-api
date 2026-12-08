@@ -4,23 +4,25 @@ import os
 import threading
 from typing import Generator, List, Optional
 
-import grpc
 import numpy as np
 from google._upb._message import RepeatedCompositeContainer
 from PIL import Image, ImageDraw, ImageFont
 
 from ..generated import kachaka_api_pb2 as pb2
 from ..generated.kachaka_api_pb2_grpc import KachakaApiStub
+from .token import token_insecure_channel
 
 OBJECT_LABEL = ["?", "person", "shelf", "charger", "door"]
 OBJECT_LABEL_COLOR = ["pink", "green", "blue", "cyan", "red"]
 
 
 class LaserScanActivator:
-    def __init__(self, target: str | None = None) -> None:
+    def __init__(
+        self, target: str | None = None, token: str | None = None
+    ) -> None:
         if target is None:
             target = os.environ.get("KACHAKA_API_TARGET") or "100.94.1.1:26400"
-        self._stub = KachakaApiStub(grpc.insecure_channel(target))
+        self._stub = KachakaApiStub(token_insecure_channel(target, token))
         self._thread: Optional[threading.Thread] = None
         self._disposing = threading.Event()
 
